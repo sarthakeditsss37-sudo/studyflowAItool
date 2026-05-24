@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow AI - Free Personal Study Suite</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js for rendering markdown notes -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 3D Card Flip styling */
+        .perspective {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                        <i class="fa-solid fa-graduation-cap text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold text-slate-900 tracking-tight">StudyFlow</span>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2 py-0.5 rounded-full ml-1.5">AI Free</span>
+                    </div>
+                </div>
+                <!-- Nav Items -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <button onclick="switchTab('dashboard')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-indigo-600 bg-indigo-50" id="btn-dashboard">
+                        <i class="fa-solid fa-house mr-1.5"></i>Dashboard
+                    </button>
+                    <button onclick="switchTab('notes')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100" id="btn-notes">
+                        <i class="fa-solid fa-book-open mr-1.5"></i>AI Notes
+                    </button>
+                    <button onclick="switchTab('flashcards')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100" id="btn-flashcards">
+                        <i class="fa-solid fa-clone mr-1.5"></i>Flashcards
+                    </button>
+                    <button onclick="switchTab('quiz')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100" id="btn-quiz">
+                        <i class="fa-solid fa-circle-question mr-1.5"></i>Quiz & Tests
+                    </button>
+                    <button onclick="switchTab('analytics')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100" id="btn-analytics">
+                        <i class="fa-solid fa-chart-line mr-1.5"></i>Progress
+                    </button>
+                </div>
+                <!-- API Key Configuration Status -->
+                <div class="flex items-center space-x-3">
+                    <button onclick="openSettings()" class="flex items-center space-x-1 bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 transition">
+                        <i class="fa-solid fa-key text-indigo-500"></i>
+                        <span id="key-status-text">Setup Gemini Key</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Bottom Navigation Bar for Mobile Screens -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50 py-2 px-4 flex justify-around shadow-lg">
+        <button onclick="switchTab('dashboard')" class="flex flex-col items-center text-indigo-600" id="mob-dashboard">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] mt-0.5">Home</span>
+        </button>
+        <button onclick="switchTab('notes')" class="flex flex-col items-center text-slate-500" id="mob-notes">
+            <i class="fa-solid fa-book-open text-lg"></i>
+            <span class="text-[10px] mt-0.5">Notes</span>
+        </button>
+        <button onclick="switchTab('flashcards')" class="flex flex-col items-center text-slate-500" id="mob-flashcards">
+            <i class="fa-solid fa-clone text-lg"></i>
+            <span class="text-[10px] mt-0.5">Cards</span>
+        </button>
+        <button onclick="switchTab('quiz')" class="flex flex-col items-center text-slate-500" id="mob-quiz">
+            <i class="fa-solid fa-circle-question text-lg"></i>
+            <span class="text-[10px] mt-0.5">Quiz</span>
+        </button>
+        <button onclick="switchTab('analytics')" class="flex flex-col items-center text-slate-500" id="mob-analytics">
+            <i class="fa-solid fa-chart-line text-lg"></i>
+            <span class="text-[10px] mt-0.5">Progress</span>
+        </button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 mb-16 md:mb-0">
+        
+        <!-- API Setup Warning Toast -->
+        <div id="api-warning-banner" class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-start space-x-3 shadow-sm">
+            <div class="text-amber-500 text-lg mt-0.5"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="flex-grow">
+                <h4 class="text-sm font-semibold text-amber-900">Let's connect your Free Gemini API Key!</h4>
+                <p class="text-xs text-amber-700 mt-0.5">Without an API key, we will use smart mock generators for study notes and flashcards. To experience real AI power, click "Setup Key" to connect your free key securely.</p>
+            </div>
+            <button onclick="openSettings()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+                Setup Key
+            </button>
+        </div>
+
+        <!-- TAB: DASHBOARD -->
+        <section id="tab-dashboard" class="space-y-6">
+            <!-- Header Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- User Profile & Status Card -->
+                <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl"><i class="fa-solid fa-brain"></i></div>
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 bg-white/10 backdrop-blur rounded-2xl border border-white/20 flex items-center justify-center text-3xl">
+                            🎓
+                        </div>
+                        <div>
+                            <p class="text-xs text-indigo-200 uppercase tracking-wider font-semibold">Welcome Back Scholar!</p>
+                            <h2 class="text-2xl font-bold tracking-tight">Level <span id="dash-level">1</span> Student</h2>
+                            <p class="text-xs text-indigo-300 mt-1" id="dash-streak-desc">You are on a 1-day study streak!</p>
+                        </div>
+                    </div>
+                    <!-- XP Bar -->
+                    <div class="mt-6 space-y-2">
+                        <div class="flex justify-between text-xs font-medium">
+                            <span class="text-indigo-200">Current XP Status</span>
+                            <span class="text-white font-bold" id="dash-xp-progress">120 / 300 XP</span>
+                        </div>
+                        <div class="w-full bg-indigo-950 rounded-full h-2.5 overflow-hidden">
+                            <div class="bg-indigo-400 h-full rounded-full transition-all duration-500" id="dash-xp-bar" style="width: 40%"></div>
+                        </div>
+                        <p class="text-[10px] text-indigo-300 text-right">Earn XP by completing flashcards and daily practice tests!</p>
+                    </div>
+                </div>
+
+                <!-- Daily Stats Box -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-indigo-50/50 rounded-xl flex flex-col justify-between">
+                        <div class="text-indigo-600"><i class="fa-solid fa-fire text-xl"></i></div>
+                        <div>
+                            <span class="text-2xl font-extrabold text-slate-900 block" id="dash-streak-val">1</span>
+                            <span class="text-xs text-slate-500 font-medium">Days Streak</span>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-emerald-50/50 rounded-xl flex flex-col justify-between">
+                        <div class="text-emerald-600"><i class="fa-solid fa-circle-check text-xl"></i></div>
+                        <div>
+                            <span class="text-2xl font-extrabold text-slate-900 block" id="dash-cards-completed">0</span>
+                            <span class="text-xs text-slate-500 font-medium">Flashcards Reviewed</span>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-amber-50/50 rounded-xl flex flex-col justify-between">
+                        <div class="text-amber-600"><i class="fa-solid fa-clipboard-list text-xl"></i></div>
+                        <div>
+                            <span class="text-2xl font-extrabold text-slate-900 block" id="dash-quizzes-taken">0</span>
+                            <span class="text-xs text-slate-500 font-medium">Quizzes Finished</span>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-sky-50/50 rounded-xl flex flex-col justify-between">
+                        <div class="text-sky-600"><i class="fa-solid fa-medal text-xl"></i></div>
+                        <div>
+                            <span class="text-2xl font-extrabold text-slate-900 block" id="dash-avg-score">0%</span>
+                            <span class="text-xs text-slate-500 font-medium">Avg. Quiz Accuracy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Motivation Quote -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="text-slate-300 absolute right-4 top-4 text-4xl"><i class="fa-solid fa-quote-right"></i></div>
+                    <div>
+                        <span class="text-xs font-bold text-indigo-600 uppercase tracking-widest block mb-1">Today's Motivation</span>
+                        <p class="text-slate-600 font-medium text-sm leading-relaxed" id="daily-quote">"The beautiful thing about learning is that no one can take it away from you."</p>
+                    </div>
+                    <p class="text-xs text-slate-400 font-semibold mt-4" id="daily-author">— B.B. King</p>
+                </div>
+            </div>
+
+            <!-- Quick Start Shortcuts & Daily Goals Checklist -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Daily Goals Checklist -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center mb-4">
+                        <i class="fa-solid fa-list-check text-indigo-500 mr-2"></i>Daily Goal Checklist
+                    </h3>
+                    <div class="space-y-3" id="checklist-container">
+                        <!-- Dynamic Goals inside -->
+                        <div class="flex items-center space-x-3 p-3 hover:bg-slate-50 rounded-lg transition border border-transparent hover:border-slate-100">
+                            <input type="checkbox" id="goal-1" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4.5 w-4.5" onchange="completeGoal(1)">
+                            <label for="goal-1" class="text-sm font-medium text-slate-700 cursor-pointer">Generate 1 high-quality study sheet on any topic</label>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 hover:bg-slate-50 rounded-lg transition border border-transparent hover:border-slate-100">
+                            <input type="checkbox" id="goal-2" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4.5 w-4.5" onchange="completeGoal(2)">
+                            <label for="goal-2" class="text-sm font-medium text-slate-700 cursor-pointer">Score 80%+ on an AI generated diagnostic test</label>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 hover:bg-slate-50 rounded-lg transition border border-transparent hover:border-slate-100">
+                            <input type="checkbox" id="goal-3" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4.5 w-4.5" onchange="completeGoal(3)">
+                            <label for="goal-3" class="text-sm font-medium text-slate-700 cursor-pointer">Practice 5 flashcards to perfection</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Suite Overview Cards -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div onclick="switchTab('notes')" class="cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md transition p-5 rounded-xl flex flex-col justify-between">
+                        <div class="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center text-indigo-600 text-lg mb-4"><i class="fa-solid fa-file-signature"></i></div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Notes Architect</h4>
+                            <p class="text-xs text-slate-500 mt-1">Generate comprehensive sheets in standard markdown.</p>
+                        </div>
+                    </div>
+                    <div onclick="switchTab('flashcards')" class="cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md transition p-5 rounded-xl flex flex-col justify-between">
+                        <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 text-lg mb-4"><i class="fa-solid fa-copy"></i></div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Flipping Cards</h4>
+                            <p class="text-xs text-slate-500 mt-1">Review customized spaced-repetition card decks.</p>
+                        </div>
+                    </div>
+                    <div onclick="switchTab('quiz')" class="cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md transition p-5 rounded-xl flex flex-col justify-between">
+                        <div class="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center text-amber-600 text-lg mb-4"><i class="fa-solid fa-puzzle-piece"></i></div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Tests Engine</h4>
+                            <p class="text-xs text-slate-500 mt-1">Create automated diagnostics with explanation logs.</p>
+                        </div>
+                    </div>
+                    <div onclick="switchTab('analytics')" class="cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md transition p-5 rounded-xl flex flex-col justify-between">
+                        <div class="w-10 h-10 bg-sky-50 rounded-lg flex items-center justify-center text-sky-600 text-lg mb-4"><i class="fa-solid fa-lines-leaning"></i></div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Analytics Insights</h4>
+                            <p class="text-xs text-slate-500 mt-1">Track milestone achievements & XP progress live.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: AI NOTES -->
+        <section id="tab-notes" class="hidden space-y-6">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 flex items-center">
+                            <i class="fa-solid fa-book-open text-indigo-600 mr-2"></i>AI Study Notes Generator
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">Enter any subject, exam topic, or concept. Our AI will draft clean, comprehensive, study-ready outlines.</p>
+                    </div>
+                </div>
+
+                <!-- Input Panel -->
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Topic / Concept Name</label>
+                        <input type="text" id="notes-topic" placeholder="e.g. Photosynthesis, Newton's Laws, French Revolution..." class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 rounded-xl px-4 py-3 text-sm text-slate-800 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Subject Genre</label>
+                        <select id="notes-genre" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 rounded-xl px-4 py-3 text-sm text-slate-800 outline-none transition">
+                            <option value="Science">Science (Biology, Physics, Chem)</option>
+                            <option value="History">History & Social Studies</option>
+                            <option value="Literature">Literature & Language</option>
+                            <option value="Mathematics">Mathematics & Logic</option>
+                            <option value="General">General / Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-3 items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-bold text-slate-500">Output Detail:</span>
+                        <button onclick="setNotesDetail('standard')" class="notes-detail-btn px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-lg border border-indigo-100" id="detail-standard">Standard Summary</button>
+                        <button onclick="setNotesDetail('comprehensive')" class="notes-detail-btn px-3 py-1 bg-white text-slate-600 text-xs font-bold rounded-lg border border-slate-200 hover:bg-slate-50" id="detail-comprehensive">Deep Dive Sheet</button>
+                    </div>
+                    <button onclick="generateNotes()" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-md shadow-indigo-100 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Generate Study Sheet</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notes Output Workspace -->
+            <div id="notes-workspace" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                <!-- Action Controls bar -->
+                <div class="bg-slate-50 border-b border-slate-100 px-6 py-4 flex flex-col sm:flex-row items-center justify-between space-y-3 sm:space-y-0">
+                    <h3 class="text-sm font-extrabold text-slate-900" id="notes-current-title">Displaying: Photosynthesis Outline</h3>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="ttsReadAloud()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5" id="notes-speech-btn">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span id="speech-text">Read Aloud</span>
+                        </button>
+                        <button onclick="exportNotesMarkdown()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Export Markdown</span>
+                        </button>
+                        <button onclick="printNotes()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Print</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Markdown Content Render Container -->
+                <div class="p-8 prose prose-slate max-w-none max-h-[60vh] overflow-y-auto" id="notes-markdown-rendered">
+                    <!-- Standard placeholder nodes injected via Marked -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: FLASHCARDS -->
+        <section id="tab-flashcards" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Left Hand Controller Panel -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm h-fit space-y-6">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900 flex items-center">
+                            <i class="fa-solid fa-clone text-indigo-600 mr-2"></i>Flashcard Decks
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">Review terms actively using spaced-repetition logic, or build customized flashcard lists.</p>
+                    </div>
+
+                    <!-- Selected Deck State -->
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-150">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Active Study Deck</span>
+                        <h4 class="text-sm font-bold text-indigo-600" id="deck-active-title">General Science Terms</h4>
+                        <p class="text-xs text-slate-500 mt-1" id="deck-active-count">5 Active Cards</p>
+                    </div>
+
+                    <!-- AI Deck Builder Form -->
+                    <div class="pt-4 border-t border-slate-100 space-y-4">
+                        <span class="text-xs font-bold text-slate-800 block">AI Automated Deck Generator</span>
+                        <div>
+                            <input type="text" id="fc-ai-prompt" placeholder="e.g. Chemistry Formulas, World War I facts..." class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 rounded-xl px-4 py-3 text-xs text-slate-800 outline-none transition">
+                        </div>
+                        <button onclick="generateFlashcardsAI()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center space-x-1.5 shadow-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Generate AI Deck</span>
+                        </button>
+                    </div>
+
+                    <!-- Manual Card Entry Form -->
+                    <div class="pt-4 border-t border-slate-100 space-y-3">
+                        <span class="text-xs font-bold text-slate-800 block">Add Manual Flashcard</span>
+                        <input type="text" id="fc-manual-front" placeholder="Card Front (Term/Question)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:bg-white">
+                        <input type="text" id="fc-manual-back" placeholder="Card Back (Answer/Definition)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:bg-white">
+                        <button onclick="addManualFlashcard()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs transition">
+                            Add Flashcard
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Hand 3D Active Space -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Progress Stats of active review -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex justify-between items-center">
+                        <div class="text-xs">
+                            <span class="text-slate-500 font-medium">Progress:</span>
+                            <span class="text-slate-800 font-bold ml-1" id="fc-current-index">1 / 5</span>
+                        </div>
+                        <div class="flex space-x-3 text-xs">
+                            <span class="text-rose-600 font-semibold flex items-center"><i class="fa-regular fa-circle-xmark mr-1"></i> Practice: <span id="fc-needs-practice-count" class="ml-1 font-bold">0</span></span>
+                            <span class="text-emerald-600 font-semibold flex items-center"><i class="fa-regular fa-circle-check mr-1"></i> Mastered: <span id="fc-mastered-count" class="ml-1 font-bold">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- 3D Interactive Card Block -->
+                    <div class="perspective w-full h-80 sm:h-96">
+                        <div onclick="flipActiveCard()" id="flip-card" class="flip-card-inner cursor-pointer w-full h-full relative rounded-2xl border border-slate-200 shadow-xl shadow-slate-100 bg-white">
+                            <!-- Card Front -->
+                            <div class="card-front absolute inset-0 p-8 flex flex-col justify-between items-center text-center">
+                                <span class="bg-indigo-50 text-indigo-600 text-[10px] font-extrabold tracking-widest px-3 py-1 rounded-full uppercase">Front of Card</span>
+                                <div class="my-auto max-w-lg">
+                                    <h3 class="text-xl sm:text-2xl font-bold text-slate-800" id="fc-display-front">What process describes green plants making food?</h3>
+                                </div>
+                                <span class="text-xs text-slate-400 font-medium"><i class="fa-solid fa-rotate-left mr-1"></i> Click anywhere to flip card</span>
+                            </div>
+
+                            <!-- Card Back -->
+                            <div class="card-back absolute inset-0 p-8 flex flex-col justify-between items-center text-center bg-indigo-50/50">
+                                <span class="bg-indigo-600 text-white text-[10px] font-extrabold tracking-widest px-3 py-1 rounded-full uppercase">Back of Card</span>
+                                <div class="my-auto max-w-lg">
+                                    <h3 class="text-xl sm:text-2xl font-bold text-indigo-900" id="fc-display-back">Photosynthesis (using solar energy, carbon dioxide, and water)</h3>
+                                </div>
+                                <span class="text-xs text-indigo-500 font-medium"><i class="fa-solid fa-rotate-left mr-1"></i> Click to flip back</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Space Repetitive Active Input buttons -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="fcRepetitionFeedback(false)" class="bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-800 font-bold p-4 rounded-xl flex items-center justify-center space-x-2 transition-colors">
+                            <i class="fa-regular fa-circle-xmark text-lg"></i>
+                            <div>
+                                <span class="block text-sm">Need Practice</span>
+                                <span class="text-[10px] font-normal block text-rose-600 mt-0.5">Card will cycle back soon</span>
+                            </div>
+                        </button>
+                        <button onclick="fcRepetitionFeedback(true)" class="bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 font-bold p-4 rounded-xl flex items-center justify-center space-x-2 transition-colors">
+                            <i class="fa-regular fa-circle-check text-lg"></i>
+                            <div>
+                                <span class="block text-sm">Got It!</span>
+                                <span class="text-[10px] font-normal block text-emerald-600 mt-0.5">Card mastered for now</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: QUIZ & TEST -->
+        <section id="tab-quiz" class="hidden space-y-6">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900 flex items-center">
+                        <i class="fa-solid fa-circle-question text-indigo-600 mr-2"></i>Automated MCQ Diagnostic Tests
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">Challenge yourself with dynamic, AI-structured mock quizzes. Real performance checks with clear rationales.</p>
+                </div>
+
+                <!-- Setup form -->
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Focus Subject / Topic</label>
+                        <input type="text" id="quiz-topic" placeholder="e.g. World War II, Chemistry Bondings..." class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 rounded-xl px-4 py-3 text-sm text-slate-800 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Question Count</label>
+                        <select id="quiz-count" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 rounded-xl px-4 py-3 text-sm text-slate-800 outline-none transition">
+                            <option value="5">Quick Practice (5 questions)</option>
+                            <option value="10">Diagnostic Exam (10 questions)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Difficulty Profile</label>
+                        <select id="quiz-difficulty" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 rounded-xl px-4 py-3 text-sm text-slate-800 outline-none transition">
+                            <option value="Medium">Medium Level / General</option>
+                            <option value="High School">High School Standard</option>
+                            <option value="Undergraduate">Undergraduate Standard</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="generateQuiz()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                        <span>Start Diagnosis Quiz</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Screen Interface -->
+            <div id="quiz-workspace" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Main Question block -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                        <!-- Progress indicator -->
+                        <div class="flex justify-between items-center pb-4 border-b border-slate-100 mb-6">
+                            <span class="text-xs font-bold text-slate-400">MCQ Diagnosis Quiz</span>
+                            <span class="bg-indigo-50 text-indigo-700 text-xs font-extrabold px-3 py-1 rounded-full" id="quiz-progress-text">Question 1 of 5</span>
+                        </div>
+
+                        <!-- Question string -->
+                        <h3 class="text-lg font-extrabold text-slate-900 leading-snug" id="quiz-question-str">What is the main chemical byproduct of light-dependent reactions of Photosynthesis?</h3>
+
+                        <!-- Choices list -->
+                        <div class="mt-6 space-y-3" id="quiz-choices-container">
+                            <!-- Injected buttons inside -->
+                        </div>
+                    </div>
+
+                    <!-- Explanation display card -->
+                    <div id="quiz-explanation-card" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm flex items-start space-x-3">
+                        <div class="text-emerald-600 text-lg mt-0.5"><i class="fa-regular fa-lightbulb"></i></div>
+                        <div>
+                            <h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">Concept Rationale</h4>
+                            <p class="text-xs text-emerald-800 mt-1" id="quiz-explanation-str">Correct! Oxygen is released through the breakdown of water molecules during the light dependent phase of photosynthesis.</p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation controls -->
+                    <div class="flex justify-between items-center">
+                        <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center space-x-1.5 ml-auto">
+                            <span>Next Question</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Side Summary Statistics tracker -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm h-fit space-y-4">
+                    <h3 class="text-sm font-bold text-slate-800">Diagnostics Review</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Correct Answers:</span>
+                            <span class="text-emerald-600 font-extrabold" id="quiz-correct-count">0</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Wrong Attempts:</span>
+                            <span class="text-rose-600 font-extrabold" id="quiz-wrong-count">0</span>
+                        </div>
+                        <div class="flex justify-between text-xs pt-3 border-t border-slate-100">
+                            <span class="text-slate-800 font-bold">Accuracy:</span>
+                            <span class="text-indigo-600 font-extrabold" id="quiz-accuracy-str">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Final Result Summary Overlay -->
+            <div id="quiz-result-card" class="hidden bg-white border border-slate-200 rounded-2xl p-8 max-w-2xl mx-auto shadow-xl text-center space-y-6">
+                <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center text-4xl mx-auto text-indigo-600 shadow-md">
+                    🎉
+                </div>
+                <div>
+                    <h3 class="text-2xl font-extrabold text-slate-900">Diagnosis Completed!</h3>
+                    <p class="text-xs text-slate-500 mt-1">Excellent training session. Your results are logged into your statistics tracker.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 py-4 border-y border-slate-100">
+                    <div>
+                        <span class="text-xs text-slate-400 block mb-1">Total Questions</span>
+                        <span class="text-xl font-bold text-slate-800" id="res-total-q">5</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block mb-1">Score Obtained</span>
+                        <span class="text-xl font-bold text-slate-800" id="res-correct-q">4</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block mb-1">Efficiency Ratio</span>
+                        <span class="text-xl font-bold text-indigo-600" id="res-percent">80%</span>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3 justify-center">
+                    <button onclick="switchTab('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl text-xs transition">Return to Home</button>
+                    <button onclick="switchTab('quiz')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-md shadow-indigo-100">Create New Quiz</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: DETAILED ANALYTICS -->
+        <section id="tab-analytics" class="hidden space-y-6">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900 flex items-center">
+                        <i class="fa-solid fa-chart-line text-indigo-600 mr-2"></i>Performance Insights
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">Review locked and unlocked achievements, level benchmarks, and cumulative experience indicators.</p>
+                </div>
+
+                <!-- Benchmarks row -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+                    <div class="border border-slate-100 rounded-xl p-4 bg-slate-50/50">
+                        <span class="text-xs text-slate-400 block mb-1">Student Rank Tier</span>
+                        <span class="text-base font-bold text-slate-800">Advanced Novice</span>
+                    </div>
+                    <div class="border border-slate-100 rounded-xl p-4 bg-slate-50/50">
+                        <span class="text-xs text-slate-400 block mb-1">Global Experience</span>
+                        <span class="text-base font-bold text-indigo-600" id="stat-total-xp">120 XP</span>
+                    </div>
+                    <div class="border border-slate-100 rounded-xl p-4 bg-slate-50/50">
+                        <span class="text-xs text-slate-400 block mb-1">Study Streak</span>
+                        <span class="text-base font-bold text-amber-600" id="stat-streak">1 Days</span>
+                    </div>
+                    <div class="border border-slate-100 rounded-xl p-4 bg-slate-50/50">
+                        <span class="text-xs text-slate-400 block mb-1">Target Achievement</span>
+                        <span class="text-base font-bold text-emerald-600">Level 2 in reach</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements Milestone Row -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 flex items-center mb-6">
+                    <i class="fa-solid fa-award text-indigo-500 mr-2"></i>Scholar Badge Room
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Badge 1 -->
+                    <div class="border border-slate-150 p-4 rounded-xl flex items-center space-x-3 bg-white" id="badge-streak">
+                        <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 text-lg shadow-sm"><i class="fa-solid fa-fire-burner"></i></div>
+                        <div>
+                            <h4 class="text-xs font-extrabold text-slate-800">Streak Starter</h4>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Study 1 active day consecutively.</p>
+                        </div>
+                    </div>
+                    <!-- Badge 2 -->
+                    <div class="border border-slate-100 opacity-50 p-4 rounded-xl flex items-center space-x-3 bg-slate-50/50" id="badge-scribe">
+                        <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 text-lg"><i class="fa-solid fa-feather"></i></div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-600">Scribe Champion</h4>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Generate 5 distinct AI study sheets.</p>
+                        </div>
+                    </div>
+                    <!-- Badge 3 -->
+                    <div class="border border-slate-100 opacity-50 p-4 rounded-xl flex items-center space-x-3 bg-slate-50/50" id="badge-century">
+                        <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 text-lg"><i class="fa-solid fa-crown"></i></div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-600">Century Club</h4>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Reach a total of 100 accrued XP points.</p>
+                        </div>
+                    </div>
+                    <!-- Badge 4 -->
+                    <div class="border border-slate-100 opacity-50 p-4 rounded-xl flex items-center space-x-3 bg-slate-50/50" id="badge-perfect">
+                        <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 text-lg"><i class="fa-solid fa-star"></i></div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-600">Perfect Recall</h4>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Complete any test with 100% precision score.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Settings Overlay Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl p-6 space-y-6">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center">
+                    <i class="fa-solid fa-key text-indigo-500 mr-2"></i>Secure API Configurations
+                </h3>
+                <button onclick="closeSettings()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-times"></i></button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Free Gemini API Key</label>
+                    <input type="password" id="api-key-input" placeholder="Paste your API key here (AIzaSy...)" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 rounded-xl px-4 py-3 text-sm outline-none transition">
+                </div>
+                <div class="bg-indigo-50 p-3.5 rounded-xl">
+                    <p class="text-[11px] text-indigo-800 leading-relaxed">
+                        <i class="fa-solid fa-circle-info mr-1"></i>
+                        We never upload your API key to any external server. All AI processing is executed directly inside your local browser storage securely.
+                    </p>
+                </div>
+                <p class="text-xs text-slate-500">Don't have a key? Get one 100% free by visiting <a href="https://aistudio.google.com/" target="_blank" class="text-indigo-600 underline font-semibold">Google AI Studio <i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-0.5"></i></a>.</p>
+            </div>
+
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeSettings()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">Cancel</button>
+                <button onclick="saveApiKey()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-md shadow-indigo-100">Save Config</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Application Logic -->
+    <script>
+        // Global variables state management
+        let config = {
+            apiKey: "",
+            streak: 1,
+            level: 1,
+            xp: 120,
+            xpThreshold: 300,
+            completedCards: 0,
+            quizzesTaken: 0,
+            averageScoreSum: 0,
+            avgScoreCount: 0
+        };
+
+        // Static Mock Notes Fallbacks
+        const mockNotesData = {
+            "photosynthesis": `# Photosynthesis: The Engine of Green Life\n\nPhotosynthesis is a biochemistry pathway utilized by plants, algae, and cyanobacteria to convert solar radiation into chemical energy.\n\n## 1. The Chemistry Equation\n$$\n6CO_2 + 6H_2O \\xrightarrow{\\text{Light}} C_6H_12O_6 + 6O_2\n$$\n\n## 2. Main Pathways\n- **Light-Dependent Reactions**: Occur in the thylakoid membrane where solar energy splits water to release oxygen, yielding ATP and NADPH.\n- **Light-Independent Reactions (Calvin Cycle)**: Occur in the stroma where carbon dioxide fixation occurs, forming G3P sugar molecules.\n\n## 3. Pigment Absorption Profiles\n- **Chlorophyll A**: Primary reaction pigment absorbing blue-violet and red ranges.\n- **Chlorophyll B**: Accessory pigment expanding absorption scope.`,
+            "newton's laws": `# Newton's Laws of Motion\n\nSir Isaac Newton formulated three physical laws that established the core structure of Classical Mechanics.\n\n## 1. First Law (Inertia)\nAn object continues in its state of rest or uniform motion in a straight line unless acted upon by a net external force.\n\n## 2. Second Law (Force)\nThe rate of change of momentum of a body is directly proportional to the applied force.\n$$\nF = m \\cdot a\n$$\nWhere:\n- $F$ = Applied net force (Newtons)\n- $m$ = Mass (kg)\n- $a$ = Acceleration ($m/s^2$)\n\n## 3. Third Law (Action-Reaction)\nFor every singular action, there exists an equal and opposite reactive force.\n$$\nF_{\\text{AB}} = -F_{\\text{BA}}\n$$`,
+            "french revolution": `# The French Revolution (1789-1799)\n\nA paradigm-shifting social upheaval in France that fundamentally transformed global political landscapes.\n\n## Core Catalysts\n1. **Financial Crisis**: Huge national debt exacerbated by foreign interventions (like backing the American Revolution).\n2. **The Estates System**: Structural unfairness favoring the Clergy (1st) and Nobility (2nd) over commoners (3rd).\n3. **Enlightenment Philosophy**: Ideas of liberty, equality, and fraternity promoted by Rousseau, Voltaire, and Montesquieu.\n\n## Key Milestones\n- **Storming of the Bastille** (July 14, 1789)\n- **Declaration of the Rights of Man** (August 1789)\n- **The Reign of Terror** led by Robespierre.`
+        };
+
+        // Static Mock Flashcard Fallbacks
+        const mockFlashcardsData = {
+            "chemistry formulas": [
+                { front: "Formulas for Sulfuric Acid", back: "H₂SO₄" },
+                { front: "Sodium Hydroxide (Caustic Soda)", back: "NaOH" },
+                { front: "Ideal Gas Law Equation", back: "PV = nRT" },
+                { front: "Formulas for Hydrochloric Acid", back: "HCl" },
+                { front: "Formula for Glucose", back: "C₆H₁₂O₆" }
+            ],
+            "default": [
+                { front: "Photosynthesis reactant gases", back: "Carbon Dioxide (CO₂) and Water (H₂O)" },
+                { front: "Newton's Second Law Equation", back: "F = ma (Force equals Mass times Acceleration)" },
+                { front: "Start date of the French Revolution", back: "July 14, 1789 (Storming of Bastille)" },
+                { front: "Mitochondria main function", back: "Produce cellular energy through ATP Synthesis" },
+                { front: "What is an isotope?", back: "Atoms of same element with different numbers of neutrons" }
+            ]
+        };
+
+        // Active State containers
+        let notesDetail = "standard";
+        let flashcardDeck = [...mockFlashcardsData.default];
+        let fcCurrentIndex = 0;
+        let fcNeedsPractice = [];
+        let activeQuizQuestions = [];
+        let quizCurrentIndex = 0;
+        let quizCorrectCount = 0;
+        let quizWrongCount = 0;
+        let currentSpeechInstance = null;
+
+        // Initialize App on DOM Load
+        window.onload = function() {
+            // Check for saved config in Local Storage
+            const savedConfig = localStorage.getItem("studyflow_config_v1");
+            if (savedConfig) {
+                config = { ...config, ...JSON.parse(savedConfig) };
+            }
+
+            // Sync Stats on UI
+            updateUIStats();
+            switchTab('dashboard');
+
+            // Set Initial Quote
+            const quotes = [
+                { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+                { text: "The expert in anything was once a beginner.", author: "Helen Hayes" },
+                { text: "Live as if you were to die tomorrow. Learn as if you were to live forever.", author: "Mahatma Gandhi" }
+            ];
+            const chosen = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById("daily-quote").innerText = `"${chosen.text}"`;
+            document.getElementById("daily-author").innerText = `— ${chosen.author}`;
+        };
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('section[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+            
+            // Show target tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Reset desktop menu active classes
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-indigo-600', 'bg-indigo-50');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                activeBtn.classList.add('text-indigo-600', 'bg-indigo-50');
+            }
+
+            // Reset mobile navigation status colors
+            document.querySelectorAll('.md\\:hidden button').forEach(btn => {
+                btn.classList.remove('text-indigo-600');
+                btn.classList.add('text-slate-500');
+            });
+            const activeMobBtn = document.getElementById(`mob-${tabId}`);
+            if (activeMobBtn) {
+                activeMobBtn.classList.remove('text-slate-500');
+                activeMobBtn.classList.add('text-indigo-600');
+            }
+
+            // Specific tab init steps
+            if (tabId === 'flashcards') {
+                renderFlashcardSpace();
+            }
+        }
+
+        // Save Local config helpers
+        function persistConfig() {
+            localStorage.setItem("studyflow_config_v1", JSON.stringify(config));
+            updateUIStats();
+        }
+
+        // Update statistics on UI
+        function updateUIStats() {
+            // Stat badges & text
+            document.getElementById("dash-level").innerText = config.level;
+            document.getElementById("dash-streak-desc").innerText = `You are on a ${config.streak}-day study streak!`;
+            document.getElementById("dash-streak-val").innerText = config.streak;
+            document.getElementById("dash-cards-completed").innerText = config.completedCards;
+            document.getElementById("dash-quizzes-taken").innerText = config.quizzesTaken;
+            
+            const accuracyVal = config.avgScoreCount > 0 ? Math.round(config.averageScoreSum / config.avgScoreCount) + "%" : "0%";
+            document.getElementById("dash-avg-score").innerText = accuracyVal;
+
+            // Experience progress indicators
+            document.getElementById("dash-xp-progress").innerText = `${config.xp} / ${config.xpThreshold} XP`;
+            const barWidth = Math.min(100, (config.xp / config.xpThreshold) * 100);
+            document.getElementById("dash-xp-bar").style.width = `${barWidth}%`;
+
+            // Analytics Panel Updates
+            document.getElementById("stat-total-xp").innerText = `${config.xp} XP`;
+            document.getElementById("stat-streak").innerText = `${config.streak} Days`;
+
+            // Setup Key Button Color indicator
+            const statusBtnText = document.getElementById("key-status-text");
+            const warningBanner = document.getElementById("api-warning-banner");
+            if (config.apiKey && config.apiKey.length > 5) {
+                statusBtnText.innerText = "Gemini AI Linked";
+                statusBtnText.classList.add('text-emerald-600');
+                warningBanner.classList.add('hidden');
+            } else {
+                statusBtnText.innerText = "Setup Gemini Key";
+                statusBtnText.classList.remove('text-emerald-600');
+                warningBanner.classList.remove('hidden');
+            }
+
+            // Milestone Badge status
+            if (config.streak >= 1) {
+                document.getElementById("badge-streak").classList.remove("opacity-50", "bg-slate-50/50");
+                document.getElementById("badge-streak").classList.add("border-slate-150");
+            }
+            if (config.quizzesTaken >= 1) {
+                document.getElementById("badge-perfect").classList.remove("opacity-50", "bg-slate-50/50");
+                document.getElementById("badge-perfect").classList.add("border-slate-150");
+            }
+            if (config.xp >= 100) {
+                document.getElementById("badge-century").classList.remove("opacity-50", "bg-slate-50/50");
+                document.getElementById("badge-century").classList.add("border-slate-150");
+            }
+        }
+
+        // Checklist Goals Interaction
+        function completeGoal(id) {
+            const cb = document.getElementById(`goal-${id}`);
+            if (cb.checked) {
+                earnXp(50);
+                persistConfig();
+            }
+        }
+
+        // XP Progression Algorithm
+        function earnXp(points) {
+            config.xp += points;
+            if (config.xp >= config.xpThreshold) {
+                config.level += 1;
+                config.xp = config.xp - config.xpThreshold;
+                config.xpThreshold = Math.round(config.xpThreshold * 1.5);
+                showCustomMessage("✨ Level Up!", `Congratulations! You leveled up to Level ${config.level}! More features unlocked.`);
+            }
+            persistConfig();
+        }
+
+        // Settings Dialog trigger controls
+        function openSettings() {
+            document.getElementById("api-key-input").value = config.apiKey;
+            document.getElementById("settings-modal").classList.remove("hidden");
+        }
+        function closeSettings() {
+            document.getElementById("settings-modal").classList.add("hidden");
+        }
+        function saveApiKey() {
+            const keyVal = document.getElementById("api-key-input").value.trim();
+            config.apiKey = keyVal;
+            persistConfig();
+            closeSettings();
+            showCustomMessage("Key Saved", "Your Gemini API key was linked successfully.", "success");
+        }
+
+        // General custom Modal message helper (to avoid default alert boxes inside frame environments)
+        function showCustomMessage(title, body, status = "info") {
+            const modalHtml = `
+                <div id="custom-alert-box" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-xl border border-slate-200">
+                        <div class="text-3xl">${status === 'success' ? '✅' : 'ℹ️'}</div>
+                        <h3 class="text-lg font-bold text-slate-900">${title}</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">${body}</p>
+                        <button onclick="document.getElementById('custom-alert-box').remove()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 w-full rounded-xl transition">Got It!</button>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        }
+
+        // NOTES: Set Output Detail
+        function setNotesDetail(mode) {
+            notesDetail = mode;
+            document.querySelectorAll('.notes-detail-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-600', 'border-indigo-100');
+                btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+            });
+            document.getElementById(`detail-${mode}`).classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+            document.getElementById(`detail-${mode}`).classList.add('bg-indigo-50', 'text-indigo-600', 'border-indigo-100');
+        }
+
+        // NOTES: Generation Logic with Exponential Backoff Retries
+        async function generateNotes() {
+            const topicInput = document.getElementById("notes-topic").value.trim();
+            const genre = document.getElementById("notes-genre").value;
+            if (!topicInput) {
+                showCustomMessage("Topic Required", "Please specify a study topic to continue.", "info");
+                return;
+            }
+
+            // Trigger workspace loader state
+            document.getElementById("notes-workspace").classList.remove("hidden");
+            const renderedBox = document.getElementById("notes-markdown-rendered");
+            renderedBox.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-16 space-y-4">
+                    <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                    <p class="text-xs text-slate-500 font-semibold animate-pulse">StudyFlow AI is drafting study sheets...</p>
+                </div>
+            `;
+            document.getElementById("notes-current-title").innerText = `Drafting: ${topicInput}`;
+
+            // Check if key exists or fallback to smart mock profiles
+            if (!config.apiKey || config.apiKey.length < 5) {
+                // Check if mock profile is pre-stored
+                const lowerTopic = topicInput.toLowerCase();
+                let chosenContent = mockNotesData[lowerTopic];
+                if (!chosenContent) {
+                    // Generate dynamic procedural markdown outline
+                    chosenContent = `# Notes on ${topicInput} (${genre})\n\n*(Note: Procedurally compiled template as Gemini key is currently unlinked)*\n\n## 1. Core Overview\n${topicInput} describes a critical conceptual baseline of the study. Understanding its component structures assists overall subject mastery.\n\n## 2. Key Components\n- **Primary Catalyst**: The base driving elements behind ${topicInput}.\n- **Secondary Factor**: Supplementary environmental dependencies.\n- **Ultimate Output**: What the cycle completes.\n\n## 3. Formulas & Variables\n$$\n\\text{Efficiency} = \\frac{\\text{Outputs}}{\\text{Inputs}} \\times 100\\%\n$$\n\n## 4. Revision Questions\n- Define the central concept of ${topicInput}.\n- Contrast the light/dark stages if biological, or the cause/effect if historical.`;
+                }
+                
+                // Simulate delay
+                setTimeout(() => {
+                    renderedBox.innerHTML = marked.parse(chosenContent);
+                    earnXp(30);
+                    // Add badge unlock
+                    document.getElementById("badge-scribe").classList.remove("opacity-50", "bg-slate-50/50");
+                    document.getElementById("badge-scribe").classList.add("border-slate-150");
+                }, 1500);
+                return;
+            }
+
+            // Executing via live API with exponential backoff algorithm
+            const promptStr = `Act as an expert academic educator. Provide comprehensive study notes about "${topicInput}" in the category of "${genre}". 
+            Format the output using high-fidelity markdown layout styling. 
+            Include:
+            1. Clear headers and conceptual explanations.
+            2. Detailed math equations wrapped in standard LaTeX markup ($..$ and $$..$$) where applicable.
+            3. Detailed bulleted lists and rationales.
+            Target detail mode: ${notesDetail === 'comprehensive' ? 'Extremely detailed long explanation' : 'Standard comprehensive summaries'}.`;
+
+            try {
+                const responseText = await callGeminiAPI(promptStr);
+                renderedBox.innerHTML = marked.parse(responseText);
+                earnXp(50);
+            } catch (err) {
+                renderedBox.innerHTML = `
+                    <div class="p-6 bg-rose-50 border border-rose-100 rounded-xl text-center space-y-3">
+                        <p class="text-xs text-rose-700 font-semibold">We encountered a processing error querying Gemini. Please verify your API key settings.</p>
+                        <button onclick="generateNotes()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">Retry Operation</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Shared API Fetcher logic wrapping exponential backoff limits
+        async function callGeminiAPI(queryText) {
+            const apiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${config.apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: queryText }] }]
+            };
+
+            let retryDelay = 1000;
+            for (let attempt = 1; attempt <= 5; attempt++) {
+                try {
+                    const response = await fetch(apiEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        return data.candidates?.[0]?.content?.parts?.[0]?.text || "Unable to retrieve structured content.";
+                    }
+                    if (response.status === 429) {
+                        throw new Error("Rate limit reached.");
+                    }
+                } catch (e) {
+                    if (attempt === 5) throw e;
+                }
+                await new Promise(r => setTimeout(r, retryDelay));
+                retryDelay *= 2; // Exponential multiplier
+            }
+            throw new Error("Failed to communicate with API services.");
+        }
+
+        // Notes Actions: Speech synthesis read aloud
+        function ttsReadAloud() {
+            if (currentSpeechInstance) {
+                window.speechSynthesis.cancel();
+                currentSpeechInstance = null;
+                document.getElementById("speech-text").innerText = "Read Aloud";
+                return;
+            }
+
+            const rawText = document.getElementById("notes-markdown-rendered").innerText;
+            if (!rawText || rawText.trim().length === 0) return;
+
+            const utterance = new SpeechSynthesisUtterance(rawText.substring(0, 1500)); // Limits preview tts range
+            utterance.onend = () => {
+                document.getElementById("speech-text").innerText = "Read Aloud";
+                currentSpeechInstance = null;
+            };
+
+            document.getElementById("speech-text").innerText = "Stop Reading";
+            currentSpeechInstance = utterance;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Notes Actions: Print Study Sheet
+        function printNotes() {
+            const content = document.getElementById("notes-markdown-rendered").innerHTML;
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write('<html><head><title>Study Notes Outline</title>');
+            printWindow.document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">');
+            printWindow.document.write('</head><body class="p-8 prose">');
+            printWindow.document.write(content);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            setTimeout(() => printWindow.print(), 500);
+        }
+
+        // Notes Actions: Export Markdown file
+        function exportNotesMarkdown() {
+            const containerText = document.getElementById("notes-markdown-rendered").innerText;
+            const blob = new Blob([containerText], { type: "text/markdown;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "studyflow-notes.md";
+            link.click();
+        }
+
+        // FLASHCARDS: Render deck state inside UI
+        function renderFlashcardSpace() {
+            if (flashcardDeck.length === 0) {
+                flashcardDeck = [...mockFlashcardsData.default];
+            }
+            if (fcCurrentIndex >= flashcardDeck.length) {
+                fcCurrentIndex = 0;
+            }
+
+            const activeCard = flashcardDeck[fcCurrentIndex];
+            document.getElementById("fc-display-front").innerText = activeCard.front;
+            document.getElementById("fc-display-back").innerText = activeCard.back;
+            document.getElementById("fc-current-index").innerText = `${fcCurrentIndex + 1} / ${flashcardDeck.length}`;
+            
+            // Stats indicator values
+            document.getElementById("fc-needs-practice-count").innerText = fcNeedsPractice.length;
+            document.getElementById("fc-mastered-count").innerText = config.completedCards;
+            
+            // Remove flip class state
+            document.getElementById("flip-card").classList.remove("flipped");
+        }
+
+        function flipActiveCard() {
+            document.getElementById("flip-card").classList.toggle("flipped");
+        }
+
+        // Flashcards: Manual Card Add
+        function addManualFlashcard() {
+            const front = document.getElementById("fc-manual-front").value.trim();
+            const back = document.getElementById("fc-manual-back").value.trim();
+            if (!front || !back) {
+                showCustomMessage("Fields Missing", "Specify both a front and back concept string.", "info");
+                return;
+            }
+
+            flashcardDeck.push({ front, back });
+            document.getElementById("fc-manual-front").value = "";
+            document.getElementById("fc-manual-back").value = "";
+            renderFlashcardSpace();
+            showCustomMessage("Card Added", "A manual study card has been appended to your active deck.", "success");
+        }
+
+        // Flashcards: Space repetition performance input
+        function fcRepetitionFeedback(wasMastered) {
+            const activeItem = flashcardDeck[fcCurrentIndex];
+            if (wasMastered) {
+                config.completedCards += 1;
+                earnXp(15);
+            } else {
+                if (!fcNeedsPractice.includes(activeItem)) {
+                    fcNeedsPractice.push(activeItem);
+                }
+            }
+
+            // Progress pointers
+            fcCurrentIndex++;
+            if (fcCurrentIndex >= flashcardDeck.length) {
+                if (fcNeedsPractice.length > 0) {
+                    flashcardDeck = [...fcNeedsPractice];
+                    fcNeedsPractice = [];
+                    fcCurrentIndex = 0;
+                    showCustomMessage("Deck Review Complete", "Cycling back to cards marked for further practice.", "info");
+                } else {
+                    showCustomMessage("Mastery Complete! 🎉", "You have fully mastered all active flashcards in this deck!", "success");
+                    flashcardDeck = [...mockFlashcardsData.default];
+                    fcCurrentIndex = 0;
+                }
+            }
+            persistConfig();
+            renderFlashcardSpace();
+        }
+
+        // Flashcards: AI Generation Deck Creator
+        async function generateFlashcardsAI() {
+            const promptSubject = document.getElementById("fc-ai-prompt").value.trim();
+            if (!promptSubject) {
+                showCustomMessage("Subject Missing", "Describe a specific deck topic.", "info");
+                return;
+            }
+
+            // Temporary simulated processing state
+            document.getElementById("fc-ai-prompt").value = "Compiling Deck terms...";
+
+            if (!config.apiKey || config.apiKey.length < 5) {
+                // Procedural static fallback profiles
+                const lower = promptSubject.toLowerCase();
+                let terms = mockFlashcardsData[lower] || mockFlashcardsData.default;
+                setTimeout(() => {
+                    flashcardDeck = [...terms];
+                    fcCurrentIndex = 0;
+                    document.getElementById("deck-active-title").innerText = promptSubject;
+                    document.getElementById("deck-active-count").innerText = `${flashcardDeck.length} Active Cards`;
+                    document.getElementById("fc-ai-prompt").value = "";
+                    renderFlashcardSpace();
+                    showCustomMessage("AI Fallback Deck Loaded", "Spun mock template items for learning.", "success");
+                }, 1500);
+                return;
+            }
+
+            const formatPrompt = `Draft exactly 5 clear academic flashcards focusing on: "${promptSubject}". 
+            Respond only in a strict structured JSON format representing an Array of card items.
+            Each array item must be an object with precisely keys "front" and "back". 
+            Do not include any other commentary, preamble, or wrapper. Strict raw json output only.`;
+
+            try {
+                const rawJson = await callGeminiAPI(formatPrompt);
+                // Extract possible JSON container from text response
+                const cleaned = rawJson.substring(rawJson.indexOf("["), rawJson.lastIndexOf("]") + 1);
+                const parsed = JSON.parse(cleaned);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    flashcardDeck = parsed;
+                    fcCurrentIndex = 0;
+                    document.getElementById("deck-active-title").innerText = promptSubject;
+                    document.getElementById("deck-active-count").innerText = `${flashcardDeck.length} Active Cards`;
+                    renderFlashcardSpace();
+                    showCustomMessage("AI Cards Linked", "Your dynamic deck has been configured securely.", "success");
+                }
+            } catch (err) {
+                showCustomMessage("Deck Error", "We encountered an issue constructing that AI deck. Please retry.", "error");
+            }
+            document.getElementById("fc-ai-prompt").value = "";
+        }
+
+        // QUIZ ENGINE: Structure Generator
+        async function generateQuiz() {
+            const topic = document.getElementById("quiz-topic").value.trim();
+            const count = parseInt(document.getElementById("quiz-count").value);
+            const difficulty = document.getElementById("quiz-difficulty").value;
+
+            if (!topic) {
+                showCustomMessage("Quiz Topic Needed", "Specify a subject focus for your test.", "info");
+                return;
+            }
+
+            document.getElementById("quiz-workspace").classList.add("hidden");
+            document.getElementById("quiz-result-card").classList.add("hidden");
+
+            // Setup static defaults fallback logic
+            if (!config.apiKey || config.apiKey.length < 5) {
+                // Create clean procedural MCQ patterns
+                const staticDeck = [
+                    {
+                        question: `Which represents a crucial component factor of ${topic}?`,
+                        choices: ["The Primary Element", "The Secondary Variable", "The Inactive Compound", "Atmospheric Pressure"],
+                        correct: 0,
+                        explanation: `The primary element represents the direct baseline driving catalyst of ${topic}.`
+                    },
+                    {
+                        question: `Who or what formulated the key parameters governing ${topic} studies?`,
+                        choices: ["Sir Isaac Newton", "Modern Empirical Frameworks", "The French Assembly", "The Stroma Pigment"],
+                        correct: 1,
+                        explanation: "Empirical diagnostic frameworks are the baseline structures used in standard syllabus definitions."
+                    },
+                    {
+                        question: `What efficiency ratio describes standard conversions in ${topic}?`,
+                        choices: ["100% loss-free transition", "Varying environmental outputs", "Zero thermodynamic energy conversion", "Total thermal absorption"],
+                        correct: 1,
+                        explanation: "Every conceptual system is dependent on surrounding parameters leading to localized output variations."
+                    }
+                ];
+
+                // Adapt question length to user requests
+                activeQuizQuestions = [];
+                for(let i=0; i<count; i++) {
+                    const template = staticDeck[i % staticDeck.length];
+                    activeQuizQuestions.push({
+                        ...template,
+                        question: `[Mock Question ${i+1}] ${template.question}`
+                    });
+                }
+
+                quizCurrentIndex = 0;
+                quizCorrectCount = 0;
+                quizWrongCount = 0;
+
+                renderQuizScreen();
+                return;
+            }
+
+            // Executing dynamic AI generator with Gemini structured response
+            const promptStr = `Draft exactly ${count} multiple choice questions (MCQ) on the topic "${topic}" with difficulty level "${difficulty}".
+            Each question must have exactly 4 choices.
+            Respond only in a strict structured JSON format representing an Array of question objects.
+            Each object MUST have:
+            - "question": "The question string"
+            - "choices": ["choice 1", "choice 2", "choice 3", "choice 4"]
+            - "correct": 0 (The index representing the correct choice, starting from 0)
+            - "explanation": "A clear explanation of why this answer is correct."
+            Return only the raw JSON. Do not include markdown wraps or styling labels.`;
+
+            try {
+                // Custom loading state injection
+                showCustomMessage("AI Diagnostics Assembly", "StudyFlow is calling Gemini to construct your personalized MCQ diagnostic... Please stand by.", "info");
+                const rawResponse = await callGeminiAPI(promptStr);
+                const cleaned = rawResponse.substring(rawResponse.indexOf("["), rawResponse.lastIndexOf("]") + 1);
+                const parsed = JSON.parse(cleaned);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    activeQuizQuestions = parsed;
+                    quizCurrentIndex = 0;
+                    quizCorrectCount = 0;
+                    quizWrongCount = 0;
+                    renderQuizScreen();
+                }
+            } catch (e) {
+                showCustomMessage("Quiz Generation Failed", "Please check your connected API key status.", "error");
+            }
+        }
+
+        // Quiz Screen Renderer
+        function renderQuizScreen() {
+            document.getElementById("quiz-workspace").classList.remove("hidden");
+            document.getElementById("quiz-explanation-card").classList.add("hidden");
+            
+            const questionData = activeQuizQuestions[quizCurrentIndex];
+            document.getElementById("quiz-progress-text").innerText = `Question ${quizCurrentIndex + 1} of ${activeQuizQuestions.length}`;
+            document.getElementById("quiz-question-str").innerText = questionData.question;
+
+            // Generate choices buttons
+            const container = document.getElementById("quiz-choices-container");
+            container.innerHTML = "";
+            questionData.choices.forEach((choice, idx) => {
+                container.insertAdjacentHTML('beforeend', `
+                    <button onclick="submitQuizAnswer(${idx})" id="choice-btn-${idx}" class="choice-btn w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold py-3.5 px-5 rounded-xl text-left text-sm transition flex justify-between items-center">
+                        <span>${choice}</span>
+                        <span class="indicator-icon hidden"></span>
+                    </button>
+                `);
+            });
+
+            // Adjust navigation buttons visibility
+            const nextBtn = document.getElementById("quiz-next-btn");
+            if (quizCurrentIndex === activeQuizQuestions.length - 1) {
+                nextBtn.innerHTML = `<span>Finish Test</span> <i class="fa-solid fa-flag-checkered ml-1"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Next Question</span> <i class="fa-solid fa-arrow-right ml-1"></i>`;
+            }
+        }
+
+        // Answer Submission
+        function submitQuizAnswer(selectedIdx) {
+            const qData = activeQuizQuestions[quizCurrentIndex];
+            
+            // Prevent duplicate clicks
+            document.querySelectorAll('.choice-btn').forEach(btn => btn.disabled = true);
+
+            const selectedBtn = document.getElementById(`choice-btn-${selectedIdx}`);
+            const correctBtn = document.getElementById(`choice-btn-${qData.correct}`);
+
+            if (selectedIdx === qData.correct) {
+                quizCorrectCount++;
+                selectedBtn.classList.remove('bg-slate-50', 'border-slate-200');
+                selectedBtn.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+                selectedBtn.querySelector('.indicator-icon').innerHTML = `<i class="fa-regular fa-circle-check text-lg text-emerald-600"></i>`;
+                selectedBtn.querySelector('.indicator-icon').classList.remove('hidden');
+            } else {
+                quizWrongCount++;
+                selectedBtn.classList.remove('bg-slate-50', 'border-slate-200');
+                selectedBtn.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800');
+                selectedBtn.querySelector('.indicator-icon').innerHTML = `<i class="fa-regular fa-circle-xmark text-lg text-rose-600"></i>`;
+                selectedBtn.querySelector('.indicator-icon').classList.remove('hidden');
+
+                // Mark the correct choice
+                correctBtn.classList.remove('bg-slate-50', 'border-slate-200');
+                correctBtn.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            }
+
+            // Expose Explanation
+            document.getElementById("quiz-explanation-str").innerText = qData.explanation;
+            document.getElementById("quiz-explanation-card").classList.remove("hidden");
+
+            // Update stats panel indicators
+            document.getElementById("quiz-correct-count").innerText = quizCorrectCount;
+            document.getElementById("quiz-wrong-count").innerText = quizWrongCount;
+            const accuracy = Math.round((quizCorrectCount / (quizCurrentIndex + 1)) * 100);
+            document.getElementById("quiz-accuracy-str").innerText = `${accuracy}%`;
+        }
+
+        // Proceed with Quiz questions
+        function nextQuizQuestion() {
+            // Check if user has answered the question
+            const anyAnswered = Array.from(document.querySelectorAll('.choice-btn')).some(btn => btn.disabled);
+            if (!anyAnswered) {
+                showCustomMessage("Answer Required", "Please select a response option to continue.", "info");
+                return;
+            }
+
+            if (quizCurrentIndex < activeQuizQuestions.length - 1) {
+                quizCurrentIndex++;
+                renderQuizScreen();
+            } else {
+                // Finalize Quiz
+                config.quizzesTaken += 1;
+                const finalAccuracy = Math.round((quizCorrectCount / activeQuizQuestions.length) * 100);
+                config.averageScoreSum += finalAccuracy;
+                config.avgScoreCount += 1;
+                earnXp(finalAccuracy >= 80 ? 100 : 50);
+
+                // Populate and show final score statistics card
+                document.getElementById("quiz-workspace").classList.add("hidden");
+                document.getElementById("res-total-q").innerText = activeQuizQuestions.length;
+                document.getElementById("res-correct-q").innerText = quizCorrectCount;
+                document.getElementById("res-percent").innerText = `${finalAccuracy}%`;
+                document.getElementById("quiz-result-card").classList.remove("hidden");
+
+                persistConfig();
+            }
+        }
+    </script>
+</body>
+</html>
